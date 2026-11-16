@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Beat Press 분석</title>
+  <style>
+    :root {
+      --ink: #1c1915;
+      --muted: #6a645c;
+      --line: #e4dccf;
+      --paper: #f7f4ee;
+      --card: #fffdf8;
+      --info: #1e4d8f;
+      --info-bg: #eef3fa;
+      --warn: #8a5a12;
+      --warn-bg: #fbf3e4;
+      --ok: #2f6b32;
+      --bad: #8d3b28;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font: 16px/1.6 "Segoe UI", sans-serif;
+    }
+    main {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 40px 24px 72px;
+    }
+    h1 { margin: 0 0 8px; font-size: 32px; line-height: 1.25; }
+    h2 { margin: 36px 0 8px; font-size: 22px; }
+    h3 { margin: 18px 0 8px; font-size: 17px; }
+    p { margin: 8px 0; }
+    .lede, .note, caption { color: var(--muted); }
+    .note, caption { font-size: 13px; }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin: 20px 0;
+    }
+    .stat {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+    .stat b { display: block; font-size: 22px; line-height: 1.3; }
+    .stat span { color: var(--muted); font-size: 13px; }
+    .stat.warn b { color: var(--warn); }
+    .stat.info b { color: var(--info); }
+    .callout {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 14px 16px;
+      background: var(--card);
+    }
+    .callout.info { background: var(--info-bg); border-color: #d5e1f2; }
+    .callout.warn { background: var(--warn-bg); border-color: #ead7b4; }
+    .callout strong { display: block; margin-bottom: 4px; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      overflow: hidden;
+      margin: 10px 0 8px;
+    }
+    th, td {
+      text-align: left;
+      vertical-align: top;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--line);
+    }
+    th { font-size: 13px; color: var(--muted); font-weight: 650; background: #f3eee6; }
+    tr:last-child td { border-bottom: 0; }
+    td.num { text-align: right; white-space: nowrap; }
+    code {
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 0.92em;
+    }
+    .mark { width: 8px; }
+    .dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--line);
+    }
+    .dot.ok { background: var(--ok); }
+    .dot.info { background: var(--info); }
+    .dot.warn { background: var(--warn); }
+    .dot.bad { background: var(--bad); }
+    hr { border: 0; border-top: 1px solid var(--line); margin: 32px 0; }
+    @media (max-width: 700px) {
+      .stats { grid-template-columns: 1fr; }
+      main { padding: 24px 16px 48px; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Beat Press 분석</h1>
+    <p class="lede">박자에 맞춰 영문 키를 입력하는 바닐라 웹 게임. 코드는 변경하지 않았고, 아래는 2026-11-13 기준 현재 파일에서 확인한 내용이다.</p>
+
+    <section class="stats" aria-label="요약">
+      <div class="stat"><b>HTML / JS</b><span>현재 게임 기술</span></div>
+      <div class="stat warn"><b>없음</b><span>기록 저장</span></div>
+      <div class="stat info"><b>플레이에는 불필요</b><span>로그인</span></div>
+    </section>
+
+    <aside class="callout info">
+      <strong>결론</strong>
+      한 판은 메모리에서만 살고, 새로고침하면 점수와 설정이 사라진다. Supabase에 올릴 첫 데이터는 끝난 작업의 결과다. 시작 버튼은 로그인 뒤에 두지 않는다. 볼륨과 효과음은 브라우저 저장으로 충분하고, 계정은 기록을 사람과 기기에 붙일 때만 선택 사항으로 연다.
+    </aside>
+
+    <h2>1. 사용 기술</h2>
+    <p class="note">Source: beat press/index.html, catalog.js, server.js, gemini.js, css/styles.css, js/main.js</p>
+    <table>
+      <thead>
+        <tr><th class="mark"></th><th>구성</th><th>역할</th><th>게임과의 관계</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><span class="dot ok"></span></td>
+          <td><code>index.html</code></td>
+          <td>화면, 스타일, 게임 루프, 효과음, 내장 MP3 배경음악</td>
+          <td>실제 플레이 화면. React나 Next.js 없음</td>
+        </tr>
+        <tr>
+          <td><span class="dot info"></span></td>
+          <td><code>catalog.js</code></td>
+          <td>작업 설정의 무료 음원 검색과 미리 듣기</td>
+          <td>게임 배경음악과 분리된 별도 오디오</td>
+        </tr>
+        <tr>
+          <td><span class="dot info"></span></td>
+          <td><code>server.js</code></td>
+          <td>Node 기본 http. 5176 포트, 정적 파일, <code>/api/music/search</code></td>
+          <td>Express, 데이터베이스, 계정 없음</td>
+        </tr>
+        <tr>
+          <td><span class="dot"></span></td>
+          <td><code>gemini.js</code></td>
+          <td>서버에서만 Gemini 키를 읽고 호출 함수를 준비</td>
+          <td>게임은 호출하지 않음. 키 유무만 로그</td>
+        </tr>
+        <tr>
+          <td><span class="dot warn"></span></td>
+          <td><code>css/styles.css</code>, <code>js/main.js</code></td>
+          <td>이전 버전의 다른 규칙과 점수</td>
+          <td>index.html에 연결되지 않음. 확장 대상이 아님</td>
+        </tr>
+      </tbody>
+    </table>
+    <p>글꼴은 Google Fonts의 Jua와 Nunito다. 패키지 관리자, 번들러, 프레임워크는 없다. 음악 검색만 Free To Use 공개 API를 서버가 대신 호출한다.</p>
+
+    <h2>2. 주요 기능</h2>
+    <table>
+      <thead>
+        <tr><th>화면</th><th>하는 일</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>처음</td><td>소개와 시작. 프레스가 글자를 찍는 시연</td></tr>
+        <tr><td>작업 설정</td><td>반복 생산, 랜덤 주문, 활자 점검. 난이도 낮음/보통/높음. 볼륨, 효과음, 곡 검색</td></tr>
+        <tr><td>작업</td><td>4박 카운트 후 라벨 4장. 컨베이어 글자, 기준선, 프레스, QC 로봇, 화면 키보드</td></tr>
+        <tr><td>결과</td><td>점수, 입력 성공률, 최대 콤보, Perfect/Great/오입력/Miss. 다시 시작</td></tr>
+      </tbody>
+    </table>
+    <h3>판정과 규칙</h3>
+    <p>목표 템포는 100 BPM, 한 박은 600ms다. 낮음은 190/90ms, 보통은 145/70ms, 높음은 110/50ms 창이다. 화면 문구는 PERFECT, GOOD, MISS이고, GOOD은 내부 GREAT 구간이다. 점수는 PERFECT 1000, GREAT 600이다. 물리 키는 영문 KeyA–Z만 받고, Esc는 작업을 끝낸다. 랜덤 단어는 moon, star, wave, glow, cake, bird, frog, fish 여덟 개다.</p>
+
+    <h2>3. 현재 데이터 저장</h2>
+    <table>
+      <thead>
+        <tr><th class="mark"></th><th>데이터</th><th>지금 위치</th><th>새로고침 후</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><span class="dot bad"></span></td>
+          <td>점수, 콤보, 판정 횟수, 진행 글자</td>
+          <td>페이지 안 변수</td>
+          <td>사라짐</td>
+        </tr>
+        <tr>
+          <td><span class="dot bad"></span></td>
+          <td>모드, 단어, 난이도, 볼륨, 효과음</td>
+          <td>화면 입력의 기본값</td>
+          <td>moon, 낮음, 볼륨 55로 복귀</td>
+        </tr>
+        <tr>
+          <td><span class="dot warn"></span></td>
+          <td>검색한 곡과 재생 위치</td>
+          <td>검색 결과 DOM과 audio 요소</td>
+          <td>사라짐</td>
+        </tr>
+        <tr>
+          <td><span class="dot"></span></td>
+          <td>배경음악 파일</td>
+          <td>index.html 안의 data URI</td>
+          <td>파일에 고정</td>
+        </tr>
+        <tr>
+          <td><span class="dot"></span></td>
+          <td>Gemini API 키</td>
+          <td>프로젝트 루트 .env, 서버만 읽음</td>
+          <td>게임 기록과 무관</td>
+        </tr>
+      </tbody>
+    </table>
+    <p>localStorage, sessionStorage, IndexedDB, 쿠키, 데이터베이스는 없다. 서버는 검색어를 전달할 뿐 저장하지 않는다.</p>
+
+    <hr>
+
+    <h2>4. Supabase로 확장할 기능</h2>
+    <table>
+      <thead>
+        <tr><th class="mark"></th><th>순서</th><th>기능</th><th>이유</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><span class="dot ok"></span></td><td class="num">1</td><td>끝난 작업 기록</td><td>지금 유일하게 사라지는 플레이 결과</td></tr>
+        <tr><td><span class="dot ok"></span></td><td class="num">2</td><td>모드·난이도별 최고 점수</td><td>같은 조건끼리만 비교해야 공정함</td></tr>
+        <tr><td><span class="dot info"></span></td><td class="num">3</td><td>저장한 주문 단어</td><td>반복 생산 단어가 매번 moon으로 돌아감</td></tr>
+        <tr><td><span class="dot info"></span></td><td class="num">4</td><td>즐겨 찾는 음원 정보</td><td>제목, 아티스트, 트랙 id만. 음원 파일은 저장하지 않음</td></tr>
+        <tr><td><span class="dot"></span></td><td class="num">나중에</td><td>글자 단위 리플레이</td><td>판정 시각 배열은 용량과 규칙이 커지므로 1차에서 제외</td></tr>
+      </tbody>
+    </table>
+    <aside class="callout warn">
+      <strong>Supabase에 넣지 않을 것</strong>
+      판정 창, 점수식, 컨베이어 좌표, 내장 배경음악, Gemini 키, Free To Use 음원 파일. 볼륨과 효과음은 브라우저 localStorage가 맞다. 기존 Node 서버는 페이지와 음악 검색을 계속 담당한다.
+    </aside>
+
+    <h2>5. 저장할 데이터</h2>
+    <p class="note">제안 스키마. 아직 테이블은 만들지 않았다.</p>
+    <table>
+      <thead>
+        <tr><th>테이블</th><th>담을 값</th><th>누가 읽나</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>profiles</code></td>
+          <td>사용자 id, 표시 이름, 만든 시각</td>
+          <td>본인. 순위표에는 표시 이름만</td>
+        </tr>
+        <tr>
+          <td><code>sessions</code></td>
+          <td>시각, 모드, 난이도, 주문 단어, 연습 행, 완료 여부, 점수, 성공률, 최대 콤보, Perfect/Great/오입력/Miss, 처리 글자 수</td>
+          <td>본인 전체. 공개 순위는 집계만</td>
+        </tr>
+        <tr>
+          <td><code>saved_words</code></td>
+          <td>영문 2–16자 단어</td>
+          <td>본인</td>
+        </tr>
+        <tr>
+          <td><code>track_favorites</code></td>
+          <td>트랙 id, 제목, 아티스트, 장르, 길이, 미리 듣기 주소</td>
+          <td>본인</td>
+        </tr>
+      </tbody>
+    </table>
+    <p>sessions의 모드는 word, random, letters. 난이도는 easy, normal, hard. 화면의 GOOD은 저장할 때 great로 둔다. 중간 종료는 completed false로 구분하고, 공개 순위에는 완료한 판만 올린다.</p>
+
+    <h2>6. 로그인</h2>
+    <table>
+      <thead>
+        <tr><th class="mark"></th><th>목표</th><th>로그인</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><span class="dot ok"></span></td><td>지금처럼 바로 플레이</td><td>불필요</td></tr>
+        <tr><td><span class="dot"></span></td><td>이 브라우저에 볼륨과 마지막 설정 유지</td><td>불필요. localStorage</td></tr>
+        <tr><td><span class="dot info"></span></td><td>다른 기기에서 내 기록과 단어 이어 보기</td><td>필요. 선택 로그인</td></tr>
+        <tr><td><span class="dot info"></span></td><td>이름 있는 순위표</td><td>필요. 표시 이름</td></tr>
+      </tbody>
+    </table>
+    <p>인증은 Supabase Auth의 이메일 매직 링크로 충분하다. 브라우저에는 anon 키만 두고, 서비스 롤 키와 Gemini 키는 두지 않는다. 행 단위 보안은 본인 기록만 쓰고 읽게 한다. 로그인하지 않은 결과는 지금처럼 결과 화면에만 보여 주고 서버에 올리지 않는다.</p>
+
+    <h2>구현 순서</h2>
+    <table>
+      <thead>
+        <tr><th>단계</th><th>하는 일</th><th>건드리지 않는 것</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>A. 설정만</td>
+          <td>볼륨, 효과음, 마지막 모드와 난이도, 마지막 단어를 localStorage에 유지</td>
+          <td>판정, 점수, 화면 구조</td>
+        </tr>
+        <tr>
+          <td>B. 데이터베이스</td>
+          <td>profiles, sessions와 행 보안. 게임 화면은 그대로</td>
+          <td>음악 검색 서버</td>
+        </tr>
+        <tr>
+          <td>C. 선택 로그인</td>
+          <td>결과 화면의 기록 저장. 시작하기는 비로그인 유지</td>
+          <td>작업 중 입력 루프</td>
+        </tr>
+        <tr>
+          <td>D. 읽기</td>
+          <td>최근 기록, 같은 모드·난이도의 내 최고 점수, 완료 판 순위</td>
+          <td>글자 단위 로그</td>
+        </tr>
+        <tr>
+          <td>E. 부가</td>
+          <td>저장 단어, 음원 즐겨찾기</td>
+          <td>음원 파일 업로드</td>
+        </tr>
+      </tbody>
+    </table>
+    <p class="note">연결 방식은 나중에 index.html에 Supabase 브라우저 라이브러리를 추가하는 쪽이 맞다. React로 다시 짜는 작업은 이 확장에 포함하지 않는다.</p>
+  </main>
+</body>
+</html>
