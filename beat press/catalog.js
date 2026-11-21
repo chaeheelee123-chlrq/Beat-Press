@@ -1,5 +1,20 @@
 const catalogAudio = document.getElementById("catalogAudio");
 let catalogRequest = 0;
+let catalogTracks = [];
+let catalogStatusKey = "";
+let catalogStatusCount = 0;
+
+function paintCatalogStatus() {
+  const status = document.getElementById("catalogStatus");
+  if (!status || !catalogStatusKey) return;
+  status.textContent = catalogStatusKey === "trackCount" ? t("trackCount", { n: catalogStatusCount }) : t(catalogStatusKey);
+}
+
+function setCatalogStatus(key, count) {
+  catalogStatusKey = key;
+  catalogStatusCount = count || 0;
+  paintCatalogStatus();
+}
 
 function pauseCatalog() {
   catalogAudio.pause();
@@ -34,7 +49,7 @@ function clock(seconds) {
 function markCatalogButtons() {
   document.querySelectorAll("[data-catalog-id]").forEach((button) => {
     const playing = catalogAudio.dataset.track === button.dataset.catalogId && !catalogAudio.paused;
-    button.textContent = playing ? "정지" : "재생";
+    button.textContent = playing ? t("stop") : t("play");
   });
 }
 
@@ -48,7 +63,7 @@ async function toggleCatalog(track) {
   const bgm = document.getElementById("bgm");
   bgm.pause();
   bgm.currentTime = 0;
-  document.getElementById("previewMusic").textContent = "배경음악 미리 듣기";
+  document.getElementById("previewMusic").textContent = t("previewMusic");
   if (catalogAudio.dataset.track !== track.id) {
     catalogAudio.src = url;
     catalogAudio.dataset.track = track.id;
@@ -58,7 +73,8 @@ async function toggleCatalog(track) {
   try {
     await catalogAudio.play();
   } catch {
-    document.getElementById("catalogStatus").textContent = "이 곡을 재생하지 못했습니다.";
+    catalogStatusKey = "playFailed";
+    document.getElementById("catalogStatus").textContent = t("playFailed");
   }
   markCatalogButtons();
 }
@@ -71,7 +87,7 @@ function renderCatalog(tracks) {
     item.className = "catalog-item";
     const text = document.createElement("div");
     const title = document.createElement("b");
-    title.textContent = typeof track.title === "string" && track.title ? track.title : "제목 없음";
+    title.textContent = typeof track.title === "string" && track.title ? track.title : t("untitled");
     text.append(title);
     const meta = document.createElement("small");
     const parts = [artistNames(track), typeof track.genre === "string" ? track.genre : "", clock(track.duration)].filter(Boolean);
@@ -82,11 +98,11 @@ function renderCatalog(tracks) {
     button.type = "button";
     const file = catalogFile(track);
     if (!file || typeof track.id !== "string") {
-      button.textContent = "재생 없음";
+      button.textContent = t("noAudio");
       button.disabled = true;
     } else {
       button.dataset.catalogId = track.id;
-      button.textContent = "재생";
+      button.textContent = t("play");
       button.onclick = () => toggleCatalog(track);
     }
     item.append(text, button);
@@ -97,34 +113,36 @@ function renderCatalog(tracks) {
 
 async function searchCatalog() {
   const query = document.getElementById("catalogQuery").value.trim();
-  const status = document.getElementById("catalogStatus");
   const button = document.getElementById("catalogSearch");
   if (!query) {
-    status.textContent = "검색어를 입력해 주세요.";
+    setCatalogStatus("searchEmpty");
     document.getElementById("catalogResults").replaceChildren();
+    catalogTracks = [];
     return;
   }
   const request = ++catalogRequest;
   button.disabled = true;
-  status.textContent = "검색 중";
+  setCatalogStatus("searching");
   document.getElementById("catalogResults").replaceChildren();
   try {
     const response = await fetch(`/api/music/search?query=${encodeURIComponent(query)}&limit=8`);
     const body = await response.json();
     if (request !== catalogRequest) return;
     if (!response.ok || !body || body.ok !== true || !Array.isArray(body.data)) {
-      status.textContent = "음악을 가져오지 못했습니다. 잠시 후 다시 검색해 주세요.";
+      setCatalogStatus(body && body.code ? body.code : "music_down");
       return;
     }
     if (!body.data.length) {
-      status.textContent = "검색 결과가 없습니다.";
+      catalogTracks = [];
+      setCatalogStatus("noResults");
       return;
     }
-    status.textContent = `${body.data.length}곡`;
+    catalogTracks = body.data;
+    setCatalogStatus("trackCount", body.data.length);
     renderCatalog(body.data);
   } catch {
     if (request !== catalogRequest) return;
-    status.textContent = "음악을 가져오지 못했습니다. 잠시 후 다시 검색해 주세요.";
+    setCatalogStatus("music_down");
   } finally {
     if (request === catalogRequest) button.disabled = false;
   }
@@ -142,6 +160,12 @@ document.getElementById("volume").addEventListener("input", () => {
 catalogAudio.addEventListener("pause", markCatalogButtons);
 catalogAudio.addEventListener("play", markCatalogButtons);
 catalogAudio.addEventListener("error", () => {
-  document.getElementById("catalogStatus").textContent = "이 곡을 재생하지 못했습니다.";
+  catalogStatusKey = "playFailed";
+  document.getElementById("catalogStatus").textContent = t("playFailed");
   markCatalogButtons();
+});
+onLang(() => {
+  paintCatalogStatus();
+  markCatalogButtons();
+  if (catalogTracks.length) renderCatalog(catalogTracks);
 });
