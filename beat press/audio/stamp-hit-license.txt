@@ -1,0 +1,9 @@
+traditional stamp.wav
+by I.fekry
+https://freesound.org/people/I.fekry/sounds/470710/
+
+The author described it as free for all. Public listings of this recording describe the license as Creative Commons Zero (CC0):
+http://creativecommons.org/publicdomain/zero/1.0/
+
+stamp-hit.wav keeps the first stamp impact and the short ring after it.
+The silence before the hit was removed, and the later tail was faded out.

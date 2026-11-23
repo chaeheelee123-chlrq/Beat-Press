@@ -1,0 +1,9 @@
+stapler press.wav
+by Kiyoshiakira
+https://freesound.org/people/Kiyoshiakira/sounds/436778/
+
+License: Creative Commons Zero (CC0)
+http://creativecommons.org/publicdomain/zero/1.0/
+
+The game file press-hit.wav is a short edit of that recording.
+Only the first press impact is kept. The leading silence and the later sounds were removed.

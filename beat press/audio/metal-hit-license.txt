@@ -1,0 +1,10 @@
+Metallic clunk.wav
+by michael_grinnell
+https://freesound.org/people/michael_grinnell/sounds/512475/
+
+License: Creative Commons Zero (CC0)
+http://creativecommons.org/publicdomain/zero/1.0/
+
+The game file metal-hit.wav keeps the first impact and the short ring after it.
+The long tail was faded out.
+The earlier stapler edit remains in press-hit.wav for comparison.
