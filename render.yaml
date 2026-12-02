@@ -1,0 +1,8 @@
+services:
+  - type: web
+    name: beat-press
+    runtime: node
+    plan: free
+    rootDir: beat press
+    buildCommand: npm install
+    startCommand: node server.js

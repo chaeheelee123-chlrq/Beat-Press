@@ -2,7 +2,6 @@ import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { geminiConfigured } from "./gemini.js";
 import {
   checkSupabase,
   refreshAuth,
@@ -16,8 +15,15 @@ import {
   validateAccount
 } from "./supabase.js";
 
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-loadEnv(path.join(root, ".env"));
+const gameRoot = path.dirname(fileURLToPath(import.meta.url));
+loadEnv(path.join(gameRoot, "..", ".env"));
+const publicFiles = new Set([
+  "index.html",
+  "i18n.js",
+  "catalog.js",
+  "auth.js",
+  "audio/stamp-hit.wav"
+]);
 
 const port = Number(process.env.PORT) || 5176;
 const types = {
@@ -41,10 +47,7 @@ function loadEnv(file) {
     const trimmed = line.trim();
     if (!trimmed || trimmed.startsWith("#")) continue;
     const eq = trimmed.indexOf("=");
-    if (eq === -1) {
-      if (!process.env.GEMINI_API_KEY) process.env.GEMINI_API_KEY = trimmed;
-      continue;
-    }
+    if (eq === -1) continue;
     const name = trimmed.slice(0, eq).trim();
     let value = trimmed.slice(eq + 1).trim();
     if (
@@ -55,13 +58,6 @@ function loadEnv(file) {
     }
     if (process.env[name] === undefined) process.env[name] = value;
   }
-}
-
-function isSecret(file) {
-  const relative = path.relative(root, file);
-  if (relative.split(path.sep).includes("node_modules")) return true;
-  const base = path.basename(file).toLowerCase();
-  return base === ".env" || base.startsWith(".env.") || base === "gemini.js" || base === "supabase.js";
 }
 
 function sendJson(res, status, body, cookies = []) {
@@ -321,10 +317,8 @@ const server = http.createServer((req, res) => {
     });
     return;
   }
-  let pathname = decodeURIComponent(url.pathname);
-  if (pathname.endsWith("/")) pathname += "index.html";
-  const file = path.resolve(root, `.${pathname}`);
-  if (!file.startsWith(root) || isSecret(file)) {
+  const file = requestedFile(url.pathname);
+  if (!file) {
     res.writeHead(404);
     res.end("Not found");
     return;
@@ -343,8 +337,25 @@ const server = http.createServer((req, res) => {
   });
 });
 
+function requestedFile(pathname) {
+  if (pathname === "/") pathname = "/index.html";
+  let decoded;
+  try {
+    decoded = decodeURIComponent(pathname);
+  } catch {
+    return null;
+  }
+  const normalized = path.posix.normalize(decoded);
+  if (!normalized.startsWith("/") || normalized.includes("\0")) return null;
+  const relative = normalized.slice(1);
+  if (!publicFiles.has(relative)) return null;
+  const file = path.resolve(gameRoot, relative);
+  const fromRoot = path.relative(gameRoot, file);
+  if (fromRoot.startsWith("..") || path.isAbsolute(fromRoot)) return null;
+  return file;
+}
+
 server.listen(port, () => {
-  console.log(`Beat Press http://localhost:${port}/beat%20press/`);
-  console.log(geminiConfigured() ? "Gemini API: loaded" : "Gemini API: missing");
+  console.log(`Beat Press http://localhost:${port}/`);
   console.log(supabaseConfigured() ? "Supabase: configured" : "Supabase: missing");
 });
