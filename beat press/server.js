@@ -240,6 +240,27 @@ async function handleSessionSave(req, res) {
   sendJson(res, result.status, { ok: result.ok, code: result.code, error: result.error }, access.cookies);
 }
 
+async function randomMusic(req, res) {
+  if (req.method !== "GET") {
+    sendJson(res, 405, { ok: false, error: "GET only" });
+    return;
+  }
+  const upstream = new URL("https://api.freetouse.com/v3/music/categories/8a9ec7d9-4a38-ad1c-4d45-0421efb81c9d/tracks");
+  upstream.searchParams.set("order", "random");
+  upstream.searchParams.set("limit", "12");
+  try {
+    const response = await fetch(upstream);
+    const body = await response.text();
+    res.writeHead(response.ok ? 200 : response.status, {
+      "Content-Type": "application/json; charset=utf-8",
+      "Cache-Control": "no-store"
+    });
+    res.end(body);
+  } catch {
+    sendJson(res, 502, { ok: false, code: "music_down", error: "music_down" });
+  }
+}
+
 async function searchMusic(req, res, url) {
   if (req.method !== "GET") {
     sendJson(res, 405, { ok: false, error: "GET only" });
@@ -273,6 +294,10 @@ const server = http.createServer((req, res) => {
   const url = new URL(req.url, `http://${req.headers.host}`);
   if (url.pathname === "/api/music/search") {
     searchMusic(req, res, url);
+    return;
+  }
+  if (url.pathname === "/api/music/random") {
+    randomMusic(req, res);
     return;
   }
   if (url.pathname === "/api/supabase/health") {

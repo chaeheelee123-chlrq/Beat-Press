@@ -116,7 +116,7 @@ export async function saveGameSession(accessToken, input) {
   if (mode === "letters" && !/^[a-z]{7,10}$/.test(letterRow)) return { ok: false, status: 400, code: "letter_row", error: "letter_row" };
   const counts = [input.perfect, input.great, input.wrong, input.miss, input.lettersProcessed, input.lettersTotal, input.maxCombo];
   if (!counts.every((value) => wholeNumber(value, 0, 100000))) return { ok: false, status: 400, code: "record_invalid", error: "record_invalid" };
-  if (!wholeNumber(input.shipped, 0, 4) || !wholeNumber(input.rework, 0, 4)) return { ok: false, status: 400, code: "record_invalid", error: "record_invalid" };
+  if (!wholeNumber(input.shipped, 0, 12) || !wholeNumber(input.rework, 0, 12)) return { ok: false, status: 400, code: "record_invalid", error: "record_invalid" };
   if (typeof input.completed !== "boolean") return { ok: false, status: 400, code: "record_invalid", error: "record_invalid" };
   if (input.lettersProcessed !== input.perfect + input.great + input.wrong + input.miss) return { ok: false, status: 400, code: "record_invalid", error: "record_invalid" };
   if (input.lettersTotal < input.lettersProcessed || input.maxCombo > input.lettersProcessed) return { ok: false, status: 400, code: "record_invalid", error: "record_invalid" };
